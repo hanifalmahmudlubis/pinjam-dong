@@ -7,7 +7,7 @@
     @csrf
     @if ($asset->exists) @method('PUT') @endif
     <div class="grid gap-6 sm:grid-cols-2">
-        <x-field name="type" label="Jenis"><select id="type" name="type" class="input" data-type-switch>
+        <x-field name="type" label="Jenis"><select id="type" name="type" class="input" data-type-switch @error('type') aria-invalid="true" aria-describedby="type-error" @enderror>
             @foreach (App\Enums\AssetType::cases() as $case)<option value="{{ $case->value }}" @selected(old('type', $asset->type?->value) === $case->value)>{{ $case->label() }}</option>@endforeach
         </select></x-field>
         <x-field name="code" label="Kode" :value="$asset->code" hint="Nomor polisi, nomor ruang, atau nomor inventaris." maxlength="30" required />
@@ -20,9 +20,9 @@
     <fieldset class="space-y-5 border-t border-line pt-5">
         <legend class="float-left mb-4 w-full font-display text-xl font-bold">Aturan peminjaman</legend>
         <div class="clear-both grid gap-6 sm:grid-cols-2">
-            <x-field name="manager_id" label="Penanggung jawab" hint="Kosongkan bila semua penyetuju boleh memutuskan."><select id="manager_id" name="manager_id" class="input" aria-describedby="manager_id-hint">
+            <x-field name="manager_id" label="Penanggung jawab" hint="Kosongkan bila semua penyetuju boleh memutuskan."><select id="manager_id" name="manager_id" class="input" aria-describedby="manager_id-hint manager_id-error" @error('manager_id') aria-invalid="true" @enderror>
                 <option value="">Semua penyetuju</option>
-                @foreach ($managers as $manager)<option value="{{ $manager->id }}" @selected(old('manager_id', $asset->manager_id) == $manager->id)>{{ $manager->name }}</option>@endforeach
+                @foreach ($managers as $manager)<option value="{{ $manager->id }}" @selected(old('manager_id', $asset->manager_id) == $manager->id)>{{ $manager->name }}@unless ($manager->is_active && $manager->isStaff()) (tidak bisa menyetujui lagi)@endunless</option>@endforeach
             </select></x-field>
             <x-field name="max_duration_hours" label="Durasi maksimal (jam)" type="number" min="1" :value="$asset->max_duration_hours" optional />
             <x-field name="buffer_minutes" label="Jeda antar pinjaman (menit)" type="number" min="0" max="1440" :value="$asset->buffer_minutes" hint="Untuk beres-beres atau mengisi bensin." />

@@ -66,9 +66,11 @@ Dipakai halaman sendiri dan memakai sesi masuk yang sama.
   "total": 5,
   "buffer": 0,
   "conflicts": [
-    { "from": "2027-01-05T09:00:00", "to": "2027-01-05T11:00:00", "purpose": "Pelatihan", "requester": "Sari", "quantity": 3 }
+    { "from": "2027-01-05T09:00:00", "to": "2027-01-05T11:00:00", "purpose": "Pelatihan", "requester": "Sari", "quantity": 3, "overdue": false }
   ]
 }
 ```
+
+`overdue` bernilai `true` bila pinjaman itu sudah lewat jam selesai tetapi unitnya belum dikembalikan.
 
 Jawaban ini hanya petunjuk. Kepastian tetap diperiksa ulang saat pengajuan dikirim.

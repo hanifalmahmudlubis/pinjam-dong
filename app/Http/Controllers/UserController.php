@@ -40,6 +40,8 @@ class UserController extends Controller
 
     public function update(UserRequest $request, User $user): RedirectResponse
     {
+        // Memakai objek dari sesi, supaya admin yang mengganti sandinya sendiri tidak ikut keluar.
+        $user = $user->is($request->user()) ? $request->user() : $user;
         // Kata sandi yang dikosongkan berarti tidak diganti.
         $user->update(array_filter($request->validated(), fn ($value, $key) => $key !== 'password' || filled($value), ARRAY_FILTER_USE_BOTH));
 

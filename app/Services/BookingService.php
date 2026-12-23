@@ -112,6 +112,10 @@ class BookingService
                 if ($out + $b->quantity > $asset->quantity) {
                     $this->refuse('status', 'Unitnya belum dikembalikan peminjam sebelumnya. Terima dulu pengembaliannya.');
                 }
+                // Diambil lebih awal: sela sebelum jadwalnya juga harus kosong dari pinjaman orang lain.
+                if ($b->starts_at->isFuture() && $this->availability->available($asset, now(), $b->starts_at, except: $b) < $b->quantity) {
+                    $this->refuse('status', 'Unitnya masih dijadwalkan untuk peminjam lain sampai jam mulai. Serahkan setelah itu.');
+                }
                 $b->checked_out_at = now();
             });
         });
@@ -137,7 +141,7 @@ class BookingService
                 ? $this->tryClose($b, BookingStatus::Approved, BookingStatus::Expired, 'Tidak diambil sampai jam selesai')
                 : $this->tryClose($b, BookingStatus::Approved, BookingStatus::Completed));
 
-        Booking::where('status', BookingStatus::CheckedOut)->where('ends_at', '<', $now)->whereNull('overdue_notified_at')
+        Booking::with(['asset', 'user'])->where('status', BookingStatus::CheckedOut)->where('ends_at', '<', $now)->whereNull('overdue_notified_at')
             ->eachById(function (Booking $b) use ($now) {
                 // Pembaruan bersyarat: bila dua sapuan berjalan bersamaan, hanya satu yang mengirim.
                 $claimed = Booking::whereKey($b->id)->whereNull('overdue_notified_at')
@@ -205,6 +209,10 @@ class BookingService
         }
         if ($asset->max_duration_hours && $to->gt($from->addHours($asset->max_duration_hours))) {
             $this->refuse('ends_at', "{$asset->name} paling lama dipinjam {$asset->max_duration_hours} jam.");
+        }
+        $maxDuration = config('pinjam.max_duration_days');
+        if ($to->gt($from->addDays($maxDuration))) {
+            $this->refuse('ends_at', "Satu pinjaman paling lama $maxDuration hari.");
         }
         if ($quantity < 1) {
             $this->refuse('quantity', 'Jumlah paling sedikit 1 unit.');

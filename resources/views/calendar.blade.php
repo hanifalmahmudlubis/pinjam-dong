@@ -25,6 +25,6 @@
     </label>
 </form>
 <p id="calendar-error" class="error mt-3" role="alert" hidden>Jadwal gagal dimuat. Periksa koneksi, lalu muat ulang halaman.</p>
-<div class="panel mt-5 p-2 sm:p-4"><div id="calendar" data-events="{{ route('calendar.events') }}" data-create="{{ route('bookings.create') }}"></div></div>
+<div class="panel mt-5 p-2 sm:p-4"><div id="calendar" data-events="{{ route('calendar.events') }}" data-create="{{ route('bookings.create') }}" data-now="{{ now()->format('Y-m-d\TH:i:s') }}"></div></div>
 <noscript><p class="error mt-3">Kalender butuh JavaScript. Kamu tetap bisa memakai <a class="link" href="{{ route('board') }}">Papan</a>.</p></noscript>
 @endsection

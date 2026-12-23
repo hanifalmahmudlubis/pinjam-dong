@@ -10,7 +10,7 @@
         <x-field name="name" label="Nama" :value="$user->name" maxlength="255" autocomplete="off" required />
         <x-field name="email" label="Email" type="email" :value="$user->email" maxlength="255" autocomplete="off" required />
         <x-field name="unit" label="Unit kerja" :value="$user->unit" maxlength="255" optional />
-        <x-field name="role" label="Peran"><select id="role" name="role" class="input">
+        <x-field name="role" label="Peran"><select id="role" name="role" class="input" @error('role') aria-invalid="true" aria-describedby="role-error" @enderror>
             @foreach (App\Enums\UserRole::cases() as $case)<option value="{{ $case->value }}" @selected(old('role', $user->role?->value) === $case->value)>{{ $case->label() }}</option>@endforeach
         </select></x-field>
         <x-field name="password" label="Kata sandi" type="password" autocomplete="new-password" minlength="8" :required="! $user->exists" :hint="$user->exists ? 'Kosongkan bila tidak diganti.' : 'Paling sedikit 8 karakter. Minta pengguna menggantinya setelah masuk.'" />

@@ -70,7 +70,7 @@ class BookingController extends Controller
     public function reject(Request $request, Booking $booking): RedirectResponse
     {
         Gate::authorize('decide', $booking);
-        $this->bookings->reject($booking, $request->user(), $this->note($request, required: true));
+        $this->bookings->reject($booking, $request->user(), $this->reason($request, $booking));
 
         return back()->with('success', 'Pengajuan ditolak. Jadwalnya terbuka lagi.')->with('stamped', $booking->id);
     }
@@ -99,11 +99,18 @@ class BookingController extends Controller
         return back()->with('success', 'Pengembalian dicatat.');
     }
 
-    private function note(Request $request, bool $required = false): ?string
+    private function note(Request $request): ?string
     {
-        return $request->validate(
-            ['note' => [$required ? 'required' : 'nullable', 'string', 'max:500']],
+        return $request->validate(['note' => ['nullable', 'string', 'max:500']])['note'] ?? null;
+    }
+
+    /** Pesan gagal disimpan per pinjaman, karena halaman antrean memuat banyak formulir sekaligus. */
+    private function reason(Request $request, Booking $booking): string
+    {
+        return $request->validateWithBag(
+            "tolak-{$booking->id}",
+            ['note' => ['required', 'string', 'max:500']],
             ['note.required' => 'Tulis alasannya supaya pemohon tahu.'],
-        )['note'] ?? null;
+        )['note'];
     }
 }

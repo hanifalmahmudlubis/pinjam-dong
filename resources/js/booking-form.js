@@ -16,6 +16,16 @@ const clock = (value) => value.slice(11, 16).replace(':', '.');
 const pad = (number) => String(number).padStart(2, '0');
 const wall = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
+const day = (value) => new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+
+/** Tanggal hanya disebut bila berbeda dari hari yang dipilih. */
+function when({ from, to, overdue }) {
+    if (overdue) return `Belum dikembalikan sejak ${day(to)} ${clock(to)}`;
+    const today = startsAt.value.slice(0, 10);
+    const part = (value) => (value.startsWith(today) ? clock(value) : `${day(value)} ${clock(value)}`);
+    return `${part(from)}–${part(to)}`;
+}
+
 let duration = HOUR;
 let request;
 
@@ -77,7 +87,7 @@ function report({ available, total, buffer, conflicts }) {
     }
     title.textContent = total > 1 ? `Hanya tersisa ${available} dari ${total} unit.` : 'Sudah dipakai pada waktu itu.';
     list.replaceChildren(
-        ...conflicts.map((c) => line(`${clock(c.from)}–${clock(c.to)}: ${c.purpose}, ${c.requester}${total > 1 ? ` (${c.quantity} unit)` : ''}`)),
+        ...conflicts.map((c) => line(`${when(c)}: ${c.purpose}, ${c.requester}${total > 1 ? ` (${c.quantity} unit)` : ''}`)),
         ...(buffer ? [line(`Aset ini butuh jeda ${buffer} menit antar pinjaman.`)] : []),
     );
     shake(mine);
@@ -100,7 +110,7 @@ function drawStrip(conflicts) {
     busy.replaceChildren(...conflicts.map((c) => {
         const bar = document.createElement('div');
         bar.className = 'bar absolute inset-y-3';
-        place(bar, new Date(c.from).getTime(), new Date(c.to).getTime());
+        place(bar, new Date(c.from).getTime(), c.overdue ? Math.max(Date.now(), new Date(c.to).getTime()) : new Date(c.to).getTime());
         return bar;
     }));
     place(mine, start, end);

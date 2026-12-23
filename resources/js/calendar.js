@@ -16,16 +16,22 @@ const error = document.getElementById('calendar-error');
 const colors = { room: '#0b7a75', vehicle: '#c3272f', tool: '#9a5b00' };
 const narrow = window.matchMedia('(max-width: 640px)').matches;
 
+// Jam kantor dari server: jam atau zona waktu perangkat bisa berbeda.
+const officeOffset = new Date(element.dataset.now) - Date.now();
+const officeNow = () => new Date(Date.now() + officeOffset);
+const startOfToday = () => new Date(officeNow().setHours(0, 0, 0, 0));
+
 const calendar = new Calendar(element, {
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin, theme],
     locale: id,
     initialView: narrow ? 'listWeek' : 'timeGridWeek',
     headerToolbar: narrow
-        ? { start: 'prev,next', center: 'title', end: 'listWeek,timeGridDay' }
+        ? { start: 'prev,next', center: 'title', end: 'listWeek,timeGridDay,dayGridMonth' }
         : { start: 'prev,next today', center: 'title', end: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' },
-    height: 'auto',
-    slotMinTime: '06:00',
-    slotMaxTime: '22:00',
+    // Seluruh hari bisa digulir supaya pinjaman malam tetap terlihat.
+    height: narrow ? 620 : 760,
+    scrollTime: '06:30',
+    now: officeNow,
     nowIndicator: true,
     allDaySlot: false,
     slotEventOverlap: false,
@@ -55,7 +61,7 @@ const calendar = new Calendar(element, {
         el.style.outlineColor = event.color;
         el.title = `${event.title}\n${requester}, ${statusLabel}`;
     },
-    selectAllow: ({ start }) => start >= new Date(),
+    selectAllow: ({ start, allDay }) => start >= (allDay ? startOfToday() : officeNow()),
     select: ({ start, end, allDay, view }) => {
         // Di tampilan bulan yang dipilih adalah tanggal, jadi jamnya diisi jam kerja.
         const from = new Date(start);
@@ -64,6 +70,12 @@ const calendar = new Calendar(element, {
             from.setHours(9, 0);
             to.setDate(to.getDate() - 1);
             to.setHours(10, 0);
+            // Hari ini setelah jam 9: mulai dari jam berikutnya.
+            if (from < officeNow()) {
+                const next = officeNow();
+                from.setHours(next.getHours() + 1, 0);
+                if (to <= from) to.setTime(from.getTime() + 3_600_000);
+            }
         }
         const query = new URLSearchParams({ starts_at: wall(from), ends_at: wall(to) });
         const asset = filter.elements.asset_id.value;

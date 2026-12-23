@@ -42,7 +42,10 @@ class CalendarController extends Controller
 
         $bookings = Booking::with(['asset', 'user'])
             ->whereIn('status', [...BookingStatus::blocking(), BookingStatus::Completed])
-            ->between($from, $to)
+            ->where(fn ($q) => $q->between($from, $to)
+                // Yang belum kembali tetap memakai aset sampai saat ini.
+                ->orWhere(fn ($q) => $q->where('status', BookingStatus::CheckedOut)
+                    ->where('ends_at', '<=', $from)->whereRaw('? < ?', [$from->format(self::LOCAL), now()->format(self::LOCAL)])))
             ->when($data['asset_id'] ?? null, fn ($q, $id) => $q->where('asset_id', $id))
             ->when($data['type'] ?? null, fn ($q, $type) => $q->whereRelation('asset', 'type', $type))
             ->orderBy('starts_at')
@@ -52,7 +55,7 @@ class CalendarController extends Controller
             'id' => (string) $b->id,
             'title' => $b->asset->name,
             'start' => $b->starts_at->format(self::LOCAL),
-            'end' => $b->ends_at->format(self::LOCAL),
+            'end' => ($b->isOverdue() ? now() : $b->ends_at)->format(self::LOCAL),
             // Hanya yang berhak membuka detail yang mendapat tautan.
             'url' => $request->user()->can('view', $b) ? route('bookings.show', $b) : null,
             'extendedProps' => [
@@ -60,7 +63,8 @@ class CalendarController extends Controller
                 'requester' => $b->user->name,
                 'type' => $b->asset->type->value,
                 'status' => $b->status->value,
-                'statusLabel' => $b->status->label(),
+                'statusLabel' => $b->isOverdue() ? 'Terlambat kembali' : $b->status->label(),
+                'overdue' => $b->isOverdue(),
             ],
         ], fn ($value) => $value !== null)));
     }
@@ -86,6 +90,7 @@ class CalendarController extends Controller
                 'purpose' => $b->purpose,
                 'requester' => $b->user->name,
                 'quantity' => $b->quantity,
+                'overdue' => $b->isOverdue(),
             ]),
         ]);
     }

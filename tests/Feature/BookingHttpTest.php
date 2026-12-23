@@ -102,7 +102,7 @@ class BookingHttpTest extends TestCase
         $booking = $this->pending();
         $this->actingAs(User::factory()->approver()->create());
 
-        $this->post("/pinjaman/{$booking->id}/tolak", ['note' => ' '])->assertSessionHasErrors('note');
+        $this->post("/pinjaman/{$booking->id}/tolak", ['note' => ' '])->assertSessionHasErrorsIn("tolak-{$booking->id}", 'note');
         $this->post("/pinjaman/{$booking->id}/tolak", ['note' => 'Ruang direnovasi'])->assertSessionHasNoErrors();
         $this->assertSame(BookingStatus::Rejected, $booking->fresh()->status);
     }

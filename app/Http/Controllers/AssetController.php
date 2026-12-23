@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AssetType;
+use App\Enums\BookingStatus;
 use App\Enums\UserRole;
 use App\Http\Requests\AssetRequest;
 use App\Models\Asset;
@@ -65,7 +66,9 @@ class AssetController extends Controller
             }
             $lastEnd = $locked->bookings()->blocking()->max('ends_at');
             if ($lastEnd && $data['quantity'] < $locked->quantity) {
-                $peak = $availability->peakUsage($locked, now(), now()->parse($lastEnd)->max(now()->addMinute()));
+                $now = now();
+                $out = (int) $locked->bookings()->where('status', BookingStatus::CheckedOut)->sum('quantity');
+                $peak = max($out, $availability->peakUsage($locked, $now, $now->copy()->addMinute()->max($lastEnd)));
                 if ($data['quantity'] < $peak) {
                     throw ValidationException::withMessages(['quantity' => "Sudah ada jadwal yang memakai $peak unit bersamaan."]);
                 }
@@ -80,7 +83,10 @@ class AssetController extends Controller
     {
         return view('assets.form', [
             'asset' => $asset,
-            'managers' => User::where('is_active', true)->whereNot('role', UserRole::Employee)->orderBy('name')->get(),
+            'managers' => User::where('is_active', true)->whereNot('role', UserRole::Employee)
+                // Penanggung jawab lama tetap ditampilkan supaya tidak terhapus diam-diam saat disimpan.
+                ->when($asset->manager_id, fn ($q, $id) => $q->orWhere('id', $id))
+                ->orderBy('name')->get(),
         ]);
     }
 }

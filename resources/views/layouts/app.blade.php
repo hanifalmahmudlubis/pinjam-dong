@@ -45,6 +45,7 @@
                         <x-icon name="bell" class="size-6" />
                         @if ($unreadCount)<span class="absolute top-1.5 right-1 min-w-5 rounded-full bg-vehicle px-1 text-center text-xs leading-5 font-semibold text-white" data-pop>{{ min($unreadCount, 99) }}</span>@endif
                     </a>
+                    <a href="{{ route('profile') }}" class="grid size-11 place-items-center rounded-lg hover:bg-surface lg:hidden" aria-label="Profil dan keluar"><x-icon name="user" class="size-6" /></a>
                     <a href="{{ route('bookings.create') }}" class="btn btn-primary max-sm:hidden"><x-icon name="plus" /> Pinjam</a>
                 </div>
             </header>
@@ -65,7 +66,7 @@
             @elseif ($i === 2)
                 <a href="{{ route('bookings.create') }}" class="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold text-brand"><span class="grid size-9 place-items-center rounded-full bg-brand text-white"><x-icon name="plus" /></span><span class="sr-only">Pinjam</span></a>
             @else
-                <button type="button" popovertarget="menu-lain" class="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted"><x-icon name="board" class="size-6" /> Lainnya</button>
+                <button type="button" popovertarget="menu-lain" class="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted"><x-icon name="more" class="size-6" /> Lainnya</button>
             @endif
         @endforeach
     </nav>

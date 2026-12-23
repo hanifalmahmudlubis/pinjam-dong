@@ -14,6 +14,7 @@ Test memakai SQLite di memori dan layanan sungguhan, tanpa mock.
 | `AccessTest` | Halaman per peran, masuk, akun nonaktif, kata sandi |
 | `AssetAndReportTest` | Pengelolaan aset, laporan, CSV aman |
 | `DayBoardTest` | Letak dan jalur balok di papan |
+| `ReviewFindingsTest` | Kasus tepi dari tinjauan kode: diambil lebih awal, terlambat, sesi, stok |
 | `ConsoleTest` | Admin pertama dan data contoh |
 
 ## Uji pengajuan bersamaan
@@ -31,4 +32,4 @@ Seluruh test juga dijalankan pada MariaDB 10.4. MySQL 8 belum diuji langsung. Ul
 
 ## Pemeriksaan tampilan
 
-Diperiksa di 1440 px dan 375 px: tidak ada halaman yang melebar ke samping, target sentuh minimal 44 px, dan konten tetap tampil bila gerak dikurangi. Belum diuji dengan pembaca layar.
+Diperiksa di 1440 px dan 375 px: tidak ada halaman yang melebar ke samping, dan target sentuh minimal 44 px. Mode gerak dikurangi baru diperiksa lewat kode, belum di peramban. Belum diuji dengan pembaca layar dan MySQL 8.

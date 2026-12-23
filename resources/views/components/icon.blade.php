@@ -8,6 +8,7 @@
     'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',
     'report' => '<path d="M5 20V11M12 20V4M19 20v-6"/>',
     'bell' => '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    'more' => '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
     'plus' => '<path d="M12 5v14M5 12h14"/>',
     'left' => '<path d="M15 5l-7 7 7 7"/>',
     'right' => '<path d="M9 5l7 7-7 7"/>',

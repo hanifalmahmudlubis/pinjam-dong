@@ -65,6 +65,7 @@ Prioritas: **W** wajib di v1, **S** sebaiknya ada di v1.
 | PJ-3 | Formulir menunjukkan ketersediaan sebelum dikirim | W |
 | PJ-4 | Ruang: jumlah peserta tidak boleh melebihi kapasitas. Kendaraan: tujuan wajib diisi, penumpang tidak boleh melebihi kapasitas | W |
 | PJ-5 | Waktu mulai tidak boleh lampau dan paling jauh 90 hari ke depan; durasi minimal 15 menit | W |
+| PJ-5a | Satu pinjaman paling lama 30 hari, kecuali aset menetapkan batas yang lebih pendek | W |
 | PJ-6 | Aset tanpa persetujuan langsung berstatus disetujui | W |
 | PJ-7 | Pemohon membatalkan pengajuan sebelum jam mulai | W |
 
