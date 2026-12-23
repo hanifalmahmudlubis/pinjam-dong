@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "hanif2905/pinjam-dong",
+    "name": "hanifalmahmudlubis/pinjam-dong",
     "type": "project",
     "description": "Booking ruang rapat, kendaraan dinas, dan alat tanpa bentrok jadwal.",
     "keywords": ["booking", "laravel", "fullcalendar"],
