@@ -20,7 +20,7 @@
                     <td class="px-3 py-3">{{ $user->unit }}</td>
                     <td class="px-3 py-3">{{ $user->role->label() }}</td>
                     <td class="px-3 py-3">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</td>
-                    <td class="px-5 py-3 text-right"><a class="link" href="{{ route('users.edit', $user) }}">Ubah<span class="sr-only"> {{ $user->name }}</span></a></td>
+                    <td class="px-5 py-3 text-right"><a class="link inline-flex min-h-11 items-center" href="{{ route('users.edit', $user) }}">Ubah<span class="sr-only"> {{ $user->name }}</span></a></td>
                 </tr>
             @empty
                 <tr><td colspan="5" class="px-5 py-10 text-center text-muted">Tidak ada pengguna yang cocok.</td></tr>

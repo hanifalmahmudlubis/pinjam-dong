@@ -1,58 +1,59 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Pinjam Dong
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Booking ruang rapat, kendaraan dinas, dan alat tanpa bentrok jadwal, lengkap dengan persetujuan dan kalender. Dibuat untuk perusahaan dan instansi pemerintah.
 
-## About Laravel
+![Papan jadwal harian](docs/img/papan.jpg)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Yang bisa dilakukan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Jadwal yang menolak bentrok.** Pengajuan mengunci jadwal sejak dikirim, termasuk bila belasan orang menekan tombol pada saat yang sama. Sudah [diuji](docs/07-PENGUJIAN.md#uji-pengajuan-bersamaan).
+- **Stok alat.** Empat proyektor bisa dipinjam empat orang; yang kelima ditolak.
+- **Persetujuan.** Tiap aset bisa punya penanggung jawab, atau langsung disetujui.
+- **Serah terima.** Siapa membawa apa, kapan kembali, dan siapa yang terlambat.
+- **Papan harian dan kalender.** Semua aset dalam satu linimasa, ditambah tampilan bulan, minggu, dan hari.
+- **Laporan** pemakaian dengan ekspor CSV.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Mencoba di komputer sendiri
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Butuh PHP 8.4+, Composer, dan Node.js 22+.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka http://localhost:8000. Akun contoh memakai kata sandi `password` dan hanya dibuat di luar produksi:
 
-## Contributing
+| Email | Peran |
+|---|---|
+| `admin@pinjamdong.test` | Admin |
+| `penyetuju@pinjamdong.test` | Penyetuju ruang dan alat |
+| `kendaraan@pinjamdong.test` | Penyetuju, penanggung jawab kendaraan |
+| `pegawai@pinjamdong.test` | Pegawai |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Untuk server kantor, ikuti [panduan pemasangan](docs/08-PEMASANGAN.md).
 
-## Code of Conduct
+## Dokumen
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Dokumen | Isi |
+|---|---|
+| [Brainstorming](docs/00-BRAINSTORMING.md) | Masalah, pilihan, dan alasan |
+| [PRD](docs/01-PRD.md) | Kebutuhan dan aturan bisnis |
+| [Desain](docs/02-DESAIN.md) | Warna, huruf, tata letak, gerak |
+| [Arsitektur](docs/03-ARSITEKTUR.md) | Bagian sistem dan cara mencegah bentrok |
+| [Database](docs/04-DATABASE.md) | Skema dan status |
+| [Alur dan rute](docs/05-ALUR-DAN-RUTE.md) | Halaman, aksi, dan data JSON |
+| [Rencana implementasi](docs/06-RENCANA-IMPLEMENTASI.md) | Tahapan dan bukti selesai |
+| [Pengujian](docs/07-PENGUJIAN.md) | Cakupan test dan uji bersamaan |
+| [Pemasangan](docs/08-PEMASANGAN.md) | Lokal dan produksi |
+| [Roadmap](docs/09-ROADMAP.md) | Yang belum ada |
+| [Panduan pengguna](docs/10-PANDUAN-PENGGUNA.md) | Pegawai, penyetuju, admin |
 
-## Security Vulnerabilities
+## Teknologi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Laravel 13, Blade, Tailwind CSS 4, FullCalendar 7, GSAP, MySQL/MariaDB atau SQLite.

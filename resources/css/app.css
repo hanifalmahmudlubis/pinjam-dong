@@ -75,7 +75,7 @@
     .hint { @apply text-sm text-muted; }
     .error { @apply text-sm font-medium text-bad; }
 
-    .panel { @apply rounded-xl bg-surface; }
+    .panel { @apply relative rounded-xl bg-surface; }
     .link { @apply font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand; }
 
     /* Warna mengikuti jenis aset. */
