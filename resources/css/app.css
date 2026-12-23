@@ -1,9 +1,166 @@
 @import 'tailwindcss';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-700.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Barlow Semi Condensed', 'Barlow', ui-sans-serif, sans-serif;
+
+    --color-ink: #16203a;
+    --color-muted: #4a5672;
+    --color-page: #edf1f8;
+    --color-surface: #ffffff;
+    --color-line: #d3dae8;
+    --color-brand: #2b3fd6;
+    --color-brand-deep: #1f2fa8;
+    --color-brand-soft: #e2e7ff;
+
+    --color-room: #0b7a75;
+    --color-room-soft: #d6f0ed;
+    --color-vehicle: #c3272f;
+    --color-vehicle-soft: #fbe0e0;
+    --color-tool: #9a5b00;
+    --color-tool-soft: #fdebc8;
+
+    --color-ok: #15733c;
+    --color-ok-soft: #dcf3e4;
+    --color-bad: #b3202a;
+    --color-bad-soft: #fbe3e4;
+
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+@layer base {
+    body {
+        @apply bg-page font-sans text-base text-ink antialiased;
+    }
+    h1, h2, h3 {
+        @apply font-display font-bold text-balance;
+    }
+    :focus-visible {
+        outline: 3px solid var(--color-brand);
+        outline-offset: 2px;
+    }
+    button, [type='submit'], label:has(input[type='checkbox'], input[type='radio']) {
+        cursor: pointer;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-semibold whitespace-nowrap;
+        transition: background-color 160ms, border-color 160ms, transform 160ms var(--ease-out-soft);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn[disabled] { @apply cursor-wait opacity-60; }
+    .btn-primary { @apply bg-brand text-white hover:bg-brand-deep; }
+    .btn-plain { @apply border border-line bg-surface text-ink hover:border-muted; }
+    .btn-ok { @apply bg-ok text-white hover:brightness-90; }
+    .btn-bad { @apply border border-bad bg-surface text-bad hover:bg-bad-soft; }
+
+    .field { @apply block space-y-1.5; }
+    .field > span:first-child { @apply block font-semibold; }
+    .input {
+        @apply block min-h-11 w-full rounded-lg border border-[#8792ab] bg-surface px-3 py-2 text-ink;
+        transition: border-color 160ms, box-shadow 160ms;
+    }
+    .input:focus { @apply border-brand outline-none; box-shadow: 0 0 0 3px var(--color-brand-soft); }
+    .input[aria-invalid='true'] { @apply border-bad; }
+    .hint { @apply text-sm text-muted; }
+    .error { @apply text-sm font-medium text-bad; }
+
+    .panel { @apply rounded-xl bg-surface; }
+    .link { @apply font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand; }
+
+    /* Warna mengikuti jenis aset. */
+    [data-type='room'] { --type: var(--color-room); --type-soft: var(--color-room-soft); }
+    [data-type='vehicle'] { --type: var(--color-vehicle); --type-soft: var(--color-vehicle-soft); }
+    [data-type='tool'] { --type: var(--color-tool); --type-soft: var(--color-tool-soft); }
+
+    /* Kode aset tampil sebagai benda aslinya. */
+    .code {
+        @apply inline-flex items-center font-display text-sm leading-none font-bold whitespace-nowrap;
+        color: white;
+        background: var(--type);
+        padding: 0.35rem 0.55rem;
+    }
+    .code[data-type='vehicle'] { border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--type), inset 0 0 0 2.5px white; padding-inline: 0.65rem; letter-spacing: 0.04em; }
+    .code[data-type='room'] { border-radius: 3px 3px 10px 3px; }
+    .code[data-type='tool'] { color: var(--type); background: var(--type-soft); border: 1.5px dashed var(--type); border-radius: 3px; }
+
+    /* Status: pola dan teks, bukan warna saja. */
+    .status { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm leading-none font-semibold whitespace-nowrap; }
+    .status[data-status='pending'] { @apply border border-dashed border-muted bg-surface text-ink; }
+    .status[data-status='approved'] { @apply bg-ok-soft text-ok; }
+    .status[data-status='checked_out'] { @apply bg-brand-soft text-brand-deep; }
+    .status[data-status='completed'], .status[data-status='cancelled'], .status[data-status='expired'] { @apply bg-page text-muted; }
+    .status[data-status='rejected'], .status[data-status='overdue'] { @apply bg-bad-soft text-bad; }
+
+    .bar {
+        @apply overflow-hidden rounded-md text-sm leading-tight text-white;
+        background: var(--type);
+        transform-origin: left center;
+    }
+    .bar[data-status='pending'] {
+        color: var(--type);
+        background: repeating-linear-gradient(-45deg, var(--type-soft) 0 7px, white 7px 12px);
+        border: 1.5px dashed var(--type);
+    }
+    .bar[data-status='completed'] { color: var(--type); background: var(--type-soft); }
+    .bar[data-overdue] { background: var(--color-ink); }
+    a.bar:hover { filter: brightness(0.92); }
+
+    .stamp {
+        @apply inline-block rounded-lg border-4 px-5 py-2 font-display text-3xl font-bold;
+        color: var(--stamp);
+        border-color: var(--stamp);
+        rotate: -8deg;
+        opacity: 0.88;
+        mask-image: radial-gradient(circle at 22% 30%, transparent 0 2px, black 3px), radial-gradient(circle at 78% 64%, transparent 0 3px, black 4px);
+        mask-composite: intersect;
+    }
+
+    .nav-link { @apply relative isolate flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-muted hover:text-ink; }
+    .nav-link[aria-current] { @apply font-semibold text-white; }
+    .nav-link[aria-current]::before {
+        content: '';
+        @apply absolute inset-0 -z-10 rounded-lg bg-brand;
+        view-transition-name: menu-aktif;
+    }
+}
+
+/* Pindah halaman: penanda menu meluncur, isi berganti lembut. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    main { view-transition-name: isi; }
+    ::view-transition-old(isi) { animation: isi-keluar 120ms ease-in both; }
+    ::view-transition-new(isi) { animation: isi-masuk 260ms var(--ease-out-soft) both; }
+    ::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease-out-soft); }
+    @keyframes isi-keluar { to { opacity: 0; } }
+    @keyframes isi-masuk { from { opacity: 0; translate: 0 10px; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* FullCalendar: tema Breezy dengan warna Pinjam Dong. */
+#calendar {
+    --fc-breezy-primary: var(--color-brand);
+    --fc-breezy-primary-over: var(--color-brand-deep);
+    --fc-breezy-foreground: var(--color-ink);
+    --fc-breezy-strong-foreground: var(--color-ink);
+    --fc-breezy-muted-foreground: var(--color-muted);
+    --fc-breezy-faint-foreground: var(--color-muted);
+    --fc-breezy-border: var(--color-line);
+    --fc-breezy-now: var(--color-bad);
+    --fc-breezy-highlight: #2b3fd61f;
+}
+.event-pending { outline: 1.5px dashed currentColor; outline-offset: -2px; }
+.event-completed { opacity: 0.6; }

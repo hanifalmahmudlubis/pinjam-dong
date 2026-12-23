@@ -1,47 +1,22 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Panduan untuk agen dan pengembang
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Pinjam Dong: booking ruang, kendaraan, dan alat. Laravel 13, Blade, Tailwind 4, FullCalendar 7, GSAP.
 
-## Prerequisites
+## Perintah
 
-Verify that PHP and Composer are available:
+| Tujuan | Perintah |
+|---|---|
+| Test | `php artisan test` |
+| Rapikan kode PHP | `vendor/bin/pint` |
+| Bangun aset | `npm run build` |
+| Data contoh | `php artisan migrate:fresh --seed` |
 
-```sh
-php -v
-composer -V
-```
+## Aturan yang tidak boleh dilanggar
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+1. Status pinjaman hanya berubah lewat `App\Services\BookingService`. Jangan memanggil `$booking->update(['status' => ...])` di tempat lain.
+2. Di dalam `submit()`, kunci baris aset harus tetap menjadi kueri pertama dalam transaksi. Alasannya ada di `docs/03-ARSITEKTUR.md`.
+3. Setiap aksi baru pada pinjaman butuh pemeriksaan `BookingPolicy` di controller dan test penolakannya.
+4. FullCalendar memakai versi 7 (`fullcalendar/daygrid`, bukan `@fullcalendar/daygrid`). Jangan memasang plugin premium.
+5. Animasi baru lewat `motion()` di `resources/js/motion.js` supaya `prefers-reduced-motion` dihormati.
 
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+Kode berbahasa Inggris; tampilan, URL, dan nama test berbahasa Indonesia. Teks antarmuka mengikuti `docs/02-DESAIN.md`.
